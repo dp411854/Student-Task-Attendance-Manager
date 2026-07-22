@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Tasks | Student Task & Attendance Manager{% endblock %}
+{% block page_title %}Tasks{% endblock %}
+{% block content %}
+
+<div class="panel mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">Search</label>
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by task title...">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Priority</label>
+            <select name="priority" class="form-select">
+                <option value="">All</option>
+                {% for value, label in priority_choices %}
+                <option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Sort By</label>
+            <select name="sort" class="form-select">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+                <option value="priority" {% if sort == 'priority' %}selected{% endif %}>Priority</option>
+                <option value="deadline" {% if sort == 'deadline' %}selected{% endif %}>Deadline</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel"></i> Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="mb-0 text-muted">{{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }} found</h6>
+    <a href="{% url 'tasks:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Task</a>
+</div>
+
+<div class="panel p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in page_obj %}
+                <tr>
+                    <td>
+                        <div class="fw-medium {% if task.status == 'Completed' %}text-decoration-line-through text-muted{% endif %}">{{ task.title }}</div>
+                        {% if task.is_overdue %}<span class="badge text-bg-danger">Overdue</span>{% endif %}
+                    </td>
+                    <td><span class="badge-priority badge-priority-{{ task.priority|lower }}">{{ task.priority }}</span></td>
+                    <td>{{ task.due_date|date:"d M Y" }}</td>
+                    <td><span class="badge-status badge-status-{{ task.status|lower }}">{{ task.status }}</span></td>
+                    <td class="text-muted small">{{ task.created_at|date:"d M Y" }}</td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            {% if task.status == 'Pending' %}
+                            <form method="post" action="{% url 'tasks:complete' task.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-success" title="Mark complete"><i class="bi bi-check-lg"></i></button>
+                            </form>
+                            {% endif %}
+                            <a href="{% url 'tasks:update' task.pk %}" class="btn btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'tasks:delete' task.pk %}" class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No tasks found. <a href="{% url 'tasks:create' %}">Add your first task</a>.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&priority={{ priority }}&status={{ status }}&sort={{ sort }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&priority={{ priority }}&status={{ status }}&sort={{ sort }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

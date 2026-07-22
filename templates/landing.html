@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Welcome | Student Task & Attendance Manager{% endblock %}
+{% block guest_content %}
+<div class="landing-hero">
+    <div class="landing-nav">
+        <div class="landing-brand"><i class="bi bi-mortarboard-fill"></i> StudentManager</div>
+        <div class="landing-nav-actions">
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-sm">Login</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-light btn-sm">Register</a>
+        </div>
+    </div>
+
+    <div class="landing-content container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-5 fw-bold text-white">Stay on top of your <span class="text-warning">tasks</span> &amp; <span class="text-warning">attendance</span></h1>
+                <p class="lead text-white-50 mt-3">
+                    One clean dashboard to manage your daily to-dos, track your attendance percentage,
+                    and see everything that matters as a student — all in one place.
+                </p>
+                <div class="mt-4 d-flex gap-3">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-warning btn-lg">Get Started Free</a>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg">I have an account</a>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0">
+                <div class="landing-card-stack">
+                    <div class="landing-mini-card">
+                        <i class="bi bi-check2-circle text-success"></i>
+                        <div><strong>Task Manager</strong><p class="mb-0 text-muted small">Create, prioritize &amp; complete tasks</p></div>
+                    </div>
+                    <div class="landing-mini-card">
+                        <i class="bi bi-calendar-check text-primary"></i>
+                        <div><strong>Attendance Tracker</strong><p class="mb-0 text-muted small">Auto-calculated percentage</p></div>
+                    </div>
+                    <div class="landing-mini-card">
+                        <i class="bi bi-bar-chart-fill text-warning"></i>
+                        <div><strong>Dashboard Analytics</strong><p class="mb-0 text-muted small">See everything at a glance</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
