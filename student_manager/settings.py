@@ -16,6 +16,8 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+from dotenv import load_dotenv
+load_dotenv(BASE_DIR / '.env.local')
 # ---------------------------------------------------------------------------
 # Security
 # ---------------------------------------------------------------------------
@@ -27,7 +29,9 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',')
-
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.vercel.app',
+]
 # ---------------------------------------------------------------------------
 # Application definition
 # ---------------------------------------------------------------------------
