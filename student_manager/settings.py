@@ -7,7 +7,8 @@ is set to "1" (handy for quick local demos/tests that don't have a MySQL
 server available). See the "DATABASES" section below.
 """
 
-import os
+import os 
+import dj_database_url
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -87,12 +88,23 @@ ASGI_APPLICATION = 'student_manager.asgi.application'
 # SQLite is used for local development.
 # ---------------------------------------------------------------------------
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+POSTGRES_URL = os.environ.get('POSTGRES_URL')
+
+if POSTGRES_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            POSTGRES_URL,
+            conn_max_age=600,
+            ssl_require=True,
+        )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # ---------------------------------------------------------------------------
 # Password validation
